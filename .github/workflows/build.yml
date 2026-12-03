@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -16,6 +17,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -23,14 +30,12 @@ jobs:
       - name: Extraer proyecto Nexo
         run: unzip -o Nexo-0.2.zip
 
-      - name: Preparar Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-
       - name: Compilar APK
         working-directory: Nexo
         run: gradle assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
         with:
           name: Nexo-APK
           path: Nexo/app/build/outputs/apk/debug/app-debug.apk
